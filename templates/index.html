@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub & Share</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <!-- Custom SVG representing BigQuery + Cloud + X -->
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2005/Atom">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="var(--color-primary)" opacity="0.8"/>
+                        <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="var(--color-accent-x)" opacity="0.9"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Notes</span></h1>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="sync-status" id="syncStatus">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">Synced: <strong id="lastSyncTime">Loading...</strong></span>
+                </div>
+                <button class="btn btn-primary btn-refresh" id="refreshBtn" title="Sync release notes">
+                    <svg class="icon icon-refresh" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Sidebar Panel -->
+            <aside class="sidebar-panel">
+                <!-- Search & Filter Card -->
+                <div class="card panel-card">
+                    <h2 class="card-title">Filter Updates</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search release notes...">
+                        <button class="search-clear-btn" id="searchClearBtn" style="display:none;">&times;</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label">Filter by Category</label>
+                        <div class="category-tags" id="categoryFilters">
+                            <button class="tag-btn active" data-category="all">All Updates</button>
+                            <button class="tag-btn" data-category="Feature">Features</button>
+                            <button class="tag-btn" data-category="Issue">Issues</button>
+                            <button class="tag-btn" data-category="Deprecation">Deprecations</button>
+                            <button class="tag-btn" data-category="Change">Changes</button>
+                            <button class="tag-btn" data-category="General">General</button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label class="filter-label" for="sortSelect">Sort Order</label>
+                        <select id="sortSelect" class="form-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Stats Dashboard Card -->
+                <div class="card panel-card stats-card">
+                    <h2 class="card-title">Feed Analytics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="stat-label">Total Items</div>
+                        </div>
+                        <div class="stat-item feature">
+                            <div class="stat-value" id="statFeatures">0</div>
+                            <div class="stat-label">Features</div>
+                        </div>
+                        <div class="stat-item issue">
+                            <div class="stat-value" id="statIssues">0</div>
+                            <div class="stat-label">Issues</div>
+                        </div>
+                        <div class="stat-item other">
+                            <div class="stat-value" id="statOthers">0</div>
+                            <div class="stat-label">Others</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated Tweet Log Card -->
+                <div class="card panel-card tweets-log-card">
+                    <div class="card-header-flex">
+                        <h2 class="card-title">Simulated X Feed</h2>
+                        <span class="badge badge-x-live">Live Simulator</span>
+                    </div>
+                    <p class="panel-subtitle">History of updates you've "tweeted" from this dashboard.</p>
+                    <div class="tweets-timeline" id="tweetsTimeline">
+                        <div class="timeline-empty">
+                            <svg viewBox="0 0 24 24" width="36" height="36" stroke="var(--text-muted)" stroke-width="1.5" fill="none">
+                                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                            </svg>
+                            <p>No simulated tweets yet. Select a release note and tweet it to fill this timeline!</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes Stream -->
+            <section class="feed-section">
+                <div class="feed-header">
+                    <div class="feed-info">
+                        <h2 class="feed-title" id="feedTitle">All Releases</h2>
+                        <span class="feed-count-badge" id="feedCountBadge">0 updates</span>
+                    </div>
+                    
+                    <div class="active-filters-row" id="activeFiltersRow" style="display:none;">
+                        <span class="active-filter-text">Active Filter: <strong id="activeFilterVal">None</strong></span>
+                        <button class="clear-filters-link" id="clearFiltersLink">Clear all</button>
+                    </div>
+                </div>
+
+                <!-- Updates List Container -->
+                <div class="updates-stream" id="updatesStream">
+                    <!-- Updates will be rendered dynamically here -->
+                    
+                    <!-- Loading Skeletons -->
+                    <div class="skeleton-card card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line full"></div>
+                        <div class="skeleton-line three-quarters"></div>
+                        <div class="skeleton-line half"></div>
+                        <div class="skeleton-footer"></div>
+                    </div>
+                    <div class="skeleton-card card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line full"></div>
+                        <div class="skeleton-line three-quarters"></div>
+                        <div class="skeleton-line half"></div>
+                        <div class="skeleton-footer"></div>
+                    </div>
+                    <div class="skeleton-card card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line full"></div>
+                        <div class="skeleton-line three-quarters"></div>
+                        <div class="skeleton-line half"></div>
+                        <div class="skeleton-footer"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>BigQuery Release Notes RSS Web App • Built with Python, Flask, CSS Grid & Vanilla JS</p>
+            <p>Antigravity AI Assistant &copy; 2026</p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div class="modal-backdrop" id="tweetModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Compose Tweet</h3>
+                <button class="close-modal-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Selected Note Preview Box -->
+                <div class="note-reference-preview">
+                    <div class="preview-meta">
+                        <span class="badge" id="previewBadge">Feature</span>
+                        <span class="preview-date" id="previewDate">June 15, 2026</span>
+                    </div>
+                    <div class="preview-text" id="previewText">Selected release note details will be displayed here...</div>
+                </div>
+                
+                <!-- Composer Editor -->
+                <div class="tweet-composer-area">
+                    <div class="composer-profile">
+                        <!-- Simulated profile pic -->
+                        <div class="profile-pic">BQ</div>
+                        <div class="profile-details">
+                            <span class="profile-name">BigQuery Developer</span>
+                            <span class="profile-handle">@BigQueryDev</span>
+                        </div>
+                    </div>
+                    <textarea class="tweet-textarea" id="tweetTextarea" maxlength="500" placeholder="What's happening?"></textarea>
+                    
+                    <div class="composer-footer">
+                        <div class="character-progress-container">
+                            <div class="char-count-text" id="charCount">0 / 280</div>
+                            <div class="progress-ring-wrapper">
+                                <svg class="progress-ring" width="28" height="28">
+                                    <circle class="progress-ring__circle-bg" stroke="#38444d" stroke-width="2.5" fill="transparent" r="10" cx="14" cy="14"/>
+                                    <circle class="progress-ring__circle" stroke="var(--color-accent-x)" stroke-width="2.5" fill="transparent" r="10" cx="14" cy="14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="composer-actions">
+                            <button class="btn btn-secondary btn-simulate" id="simulateTweetBtn">
+                                <span>Simulate Post</span>
+                            </button>
+                            <button class="btn btn-primary btn-tweet" id="postTweetBtn">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <span>Post to X</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
